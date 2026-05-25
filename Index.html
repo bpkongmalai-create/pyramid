@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>𓂀 พีระมิดแห่งตุตันคามุน — Pyramid of Tutankhamun</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #000; overflow: hidden; }
+  #c { display: block; width: 100vw; height: 100vh; cursor: crosshair; }
+
+  /* ─── Intro Overlay ─── */
+  #intro {
+    position: fixed; inset: 0; z-index: 200;
+    background: radial-gradient(ellipse at 50% 40%, #1a0d04 0%, #0a0500 50%, #000 100%);
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.8s ease;
+  }
+  #intro.fade-out { opacity: 0; pointer-events: none; }
+  .intro-inner {
+    text-align: center; max-width: 600px; padding: 40px;
+  }
+  .eye-glyph {
+    font-size: 80px; line-height: 1; margin-bottom: 20px;
+    filter: drop-shadow(0 0 20px #d4a017);
+    animation: eyePulse 3s ease-in-out infinite;
+  }
+  @keyframes eyePulse {
+    0%,100% { filter: drop-shadow(0 0 20px #d4a017); opacity:0.9; }
+    50% { filter: drop-shadow(0 0 40px #ffcc44) drop-shadow(0 0 60px #ff8800); opacity:1; }
+  }
+  .intro-inner h1 {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(20px, 4vw, 36px);
+    color: #d4a017;
+    text-shadow: 0 0 30px rgba(212,160,23,0.8), 0 0 60px rgba(212,160,23,0.4);
+    letter-spacing: 4px; margin-bottom: 8px;
+  }
+  .intro-inner h2 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(11px, 2vw, 16px);
+    color: #c4906a; letter-spacing: 8px;
+    text-transform: uppercase; margin-bottom: 30px;
+  }
+  .intro-divider {
+    width: 200px; height: 1px;
+    background: linear-gradient(90deg, transparent, #d4a017, transparent);
+    margin: 20px auto;
+  }
+  .intro-lore {
+    font-family: 'Cinzel', serif;
+    color: #b8956a; font-size: 13px; line-height: 1.9;
+    margin-bottom: 30px; opacity: 0.85;
+  }
+  .intro-controls {
+    display: flex; gap: 20px; justify-content: center;
+    flex-wrap: wrap; margin-bottom: 36px;
+  }
+  .ctrl-item {
+    background: rgba(212,160,23,0.08);
+    border: 1px solid rgba(212,160,23,0.3);
+    padding: 8px 14px; border-radius: 4px;
+    color: #d4a017; font-family: 'Cinzel', serif;
+    font-size: 12px; letter-spacing: 1px;
+  }
+  .ctrl-item kbd {
+    background: rgba(212,160,23,0.2);
+    padding: 2px 6px; border-radius: 3px;
+    font-family: monospace; font-size: 11px;
+  }
+  #enterBtn {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 14px; letter-spacing: 4px;
+    color: #0a0500; background: linear-gradient(135deg, #d4a017, #f0c040, #d4a017);
+    border: none; padding: 16px 48px;
+    cursor: pointer; text-transform: uppercase;
+    clip-path: polygon(12px 0%, calc(100% - 12px) 0%, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0% calc(100% - 12px), 0% 12px);
+    transition: all 0.3s; box-shadow: 0 0 30px rgba(212,160,23,0.5);
+  }
+  #enterBtn:hover { background: linear-gradient(135deg, #f0c040, #ffe060, #f0c040); transform: scale(1.05); box-shadow: 0 0 50px rgba(212,160,23,0.8); }
+
+  /* ─── HUD ─── */
+  #hud { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+  #hud.hidden { display: none; }
+  #crosshair {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 22px; height: 22px;
+  }
+  #crosshair::before, #crosshair::after {
+    content: ''; position: absolute;
+    background: rgba(255, 210, 80, 0.75);
+  }
+  #crosshair::before { width: 2px; height: 100%; left: 50%; transform: translateX(-50%); }
+  #crosshair::after  { width: 100%; height: 2px; top: 50%; transform: translateY(-50%); }
+  #hint-bar {
+    position: absolute; bottom: 24px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; gap: 16px; align-items: center;
+    background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+    border: 1px solid rgba(212,160,23,0.25);
+    padding: 10px 22px; border-radius: 4px;
+    font-family: 'Cinzel', serif; font-size: 11px;
+    color: rgba(212,160,23,0.7); letter-spacing: 1px;
+    pointer-events: auto;
+  }
+  #hint-bar kbd {
+    background: rgba(212,160,23,0.15); border: 1px solid rgba(212,160,23,0.3);
+    padding: 2px 6px; border-radius: 3px; font-family: monospace; font-size: 10px;
+    color: #d4a017;
+  }
+  #hint-bar .sep { color: rgba(212,160,23,0.3); }
+  #gallery-toggle-btn {
+    pointer-events: auto; cursor: pointer;
+    background: rgba(212,160,23,0.15); border: 1px solid rgba(212,160,23,0.4);
+    color: #d4a017; font-family: 'Cinzel', serif; font-size: 11px;
+    padding: 6px 14px; border-radius: 3px; letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  #gallery-toggle-btn:hover { background: rgba(212,160,23,0.3); }
+
+  #compass {
+    position: absolute; top: 24px; right: 28px;
+    width: 60px; height: 60px;
+    border: 1px solid rgba(212,160,23,0.4);
+    border-radius: 50%;
+    background: rgba(0,0,0,0.5);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cinzel', serif; font-size: 13px;
+    color: #d4a017; letter-spacing: 1px;
+  }
+  #compass-needle {
+    position: absolute; top: 50%; left: 50%;
+    width: 2px; height: 20px;
+    background: linear-gradient(180deg, #d4a017 50%, rgba(255,255,255,0.3) 50%);
+    transform-origin: bottom center;
+    transform: translate(-50%, -100%);
+    transition: transform 0.1s linear;
+  }
+
+  /* ─── Gallery Panel ─── */
+  #gallery-panel {
+    position: fixed; top: 50%; right: 24px;
+    transform: translateY(-50%);
+    width: 320px; max-height: 85vh;
+    background: rgba(10,5,2,0.96); backdrop-filter: blur(10px);
+    border: 1px solid rgba(212,160,23,0.4);
+    border-radius: 2px; z-index: 100;
+    display: flex; flex-direction: column;
+    box-shadow: 0 0 40px rgba(212,160,23,0.2), inset 0 0 80px rgba(212,160,23,0.03);
+    overflow: hidden;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+  #gallery-panel.hidden {
+    transform: translateY(-50%) translateX(360px);
+    opacity: 0; pointer-events: none;
+  }
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(212,160,23,0.25);
+    background: rgba(212,160,23,0.06);
+  }
+  .panel-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 13px; color: #d4a017; letter-spacing: 2px;
+  }
+  #closePanel {
+    background: none; border: 1px solid rgba(212,160,23,0.3);
+    color: #d4a017; width: 28px; height: 28px;
+    border-radius: 2px; cursor: pointer; font-size: 14px;
+    transition: all 0.2s;
+  }
+  #closePanel:hover { background: rgba(212,160,23,0.2); }
+  .panel-body { padding: 16px; overflow-y: auto; flex: 1; }
+  .panel-desc {
+    font-family: 'Cinzel', serif; font-size: 11px;
+    color: rgba(212,160,23,0.6); letter-spacing: 1px;
+    line-height: 1.7; margin-bottom: 16px;
+    text-align: center;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(212,160,23,0.15);
+  }
+  .frame-slots { display: flex; flex-direction: column; gap: 12px; }
+  .frame-slot {
+    display: flex; flex-direction: column; gap: 8px;
+    background: rgba(212,160,23,0.04);
+    border: 1px solid rgba(212,160,23,0.2);
+    padding: 12px; border-radius: 2px;
+    transition: border-color 0.2s;
+  }
+  .frame-slot:hover { border-color: rgba(212,160,23,0.45); }
+  .slot-header {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .slot-num {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 11px; color: #d4a017;
+    background: rgba(212,160,23,0.15); border: 1px solid rgba(212,160,23,0.3);
+    width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+    border-radius: 2px; flex-shrink: 0;
+  }
+  .slot-info { flex: 1; }
+  .slot-label {
+    font-family: 'Cinzel', serif; font-size: 11px; color: #c4906a;
+    letter-spacing: 1px;
+  }
+  .slot-status {
+    font-size: 10px; color: rgba(212,160,23,0.4);
+    font-family: 'Cinzel', serif; letter-spacing: 1px;
+  }
+  .slot-preview {
+    width: 100%; height: 90px;
+    border: 1px solid rgba(212,160,23,0.25);
+    background: rgba(0,0,0,0.4);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; cursor: pointer;
+    position: relative;
+  }
+  .slot-preview img { width: 100%; height: 100%; object-fit: cover; }
+  .slot-preview .empty-glyph {
+    font-size: 32px; opacity: 0.3;
+  }
+  .slot-preview:hover::after {
+    content: 'คลิกเพื่ออัพโหลด';
+    position: absolute; inset: 0;
+    background: rgba(212,160,23,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cinzel', serif; font-size: 11px;
+    color: #d4a017; letter-spacing: 1px;
+  }
+  .slot-input { display: none; }
+  .slot-remove {
+    background: rgba(180,60,20,0.15); border: 1px solid rgba(180,60,20,0.3);
+    color: rgba(255,140,100,0.7); font-family: 'Cinzel', serif;
+    font-size: 10px; letter-spacing: 1px; padding: 4px 10px;
+    cursor: pointer; border-radius: 2px; align-self: flex-end;
+    transition: all 0.2s; display: none;
+  }
+  .slot-remove:hover { background: rgba(180,60,20,0.3); }
+  .slot-remove.visible { display: block; }
+  .panel-footer {
+    padding: 12px 16px;
+    border-top: 1px solid rgba(212,160,23,0.15);
+    background: rgba(212,160,23,0.03);
+  }
+  .panel-tip {
+    font-family: 'Cinzel', serif; font-size: 10px;
+    color: rgba(212,160,23,0.35); letter-spacing: 1px; line-height: 1.6;
+    text-align: center;
+  }
+
+  /* Scrollbar */
+  .panel-body::-webkit-scrollbar { width: 4px; }
+  .panel-body::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+  .panel-body::-webkit-scrollbar-thumb { background: rgba(212,160,23,0.3); border-radius: 2px; }
+
+  /* Lock notice */
+  #lock-notice {
+    position: fixed; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.85); border: 1px solid rgba(212,160,23,0.4);
+    padding: 24px 40px; z-index: 60;
+    font-family: 'Cinzel', serif; text-align: center;
+    pointer-events: none; opacity: 0; transition: opacity 0.4s;
+  }
+  #lock-notice.show { opacity: 1; }
+  #lock-notice p { color: #d4a017; font-size: 14px; letter-spacing: 2px; }
+  #lock-notice small { color: rgba(212,160,23,0.5); font-size: 11px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<!-- Intro -->
+<div id="intro">
+  <div class="intro-inner">
+    <div class="eye-glyph">𓂀</div>
+    <h1>พีระมิดแห่งตุตันคามุน</h1>
+    <h2>The Pyramid of Tutankhamun</h2>
+    <div class="intro-divider"></div>
+    <p class="intro-lore">
+      สำรวจห้องลับอันศักดิ์สิทธิ์ภายในพีระมิดแห่งฟาโรห์<br>
+      ที่ซึ่งความลึกลับแห่งอาณาจักรอียิปต์โบราณยังคงปกคลุมอยู่<br>
+      <em style="color:#c4906a;font-size:11px;">Explore the sacred chambers of the ancient Pharaoh's tomb</em>
+    </p>
+    <div class="intro-controls">
+      <div class="ctrl-item"><kbd>W A S D</kbd> เดิน</div>
+      <div class="ctrl-item"><kbd>Mouse</kbd> มอง</div>
+      <div class="ctrl-item"><kbd>TAB</kbd> แกลเลอรี่</div>
+      <div class="ctrl-item"><kbd>Shift</kbd> วิ่ง</div>
+    </div>
+    <button id="enterBtn">⚡ เข้าสู่ปิรามิด ⚡</button>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="crosshair"></div>
+  <div id="hint-bar">
+    <kbd>WASD</kbd> เดิน
+    <span class="sep">|</span>
+    <kbd>Shift</kbd> วิ่ง
+    <span class="sep">|</span>
+    <kbd>TAB</kbd> แกลเลอรี่
+    <span class="sep">|</span>
+    <kbd>ESC</kbd> เมนู
+    <span class="sep">|</span>
+    <button id="gallery-toggle-btn">𓁤 อัพโหลดรูป</button>
+  </div>
+  <div id="compass">N<div id="compass-needle"></div></div>
+</div>
+
+<!-- Gallery Panel -->
+<div id="gallery-panel" class="hidden">
+  <div class="panel-header">
+    <span class="panel-title">𓁤 หอศิลป์แห่งฟาโรห์</span>
+    <button id="closePanel">✕</button>
+  </div>
+  <div class="panel-body">
+    <p class="panel-desc">อัพโหลดรูปภาพของคุณ<br>เพื่อจัดแสดงบนผนังศักดิ์สิทธิ์แห่งพีระมิด</p>
+    <div class="frame-slots" id="frameSlots"></div>
+  </div>
+  <div class="panel-footer">
+    <p class="panel-tip">รองรับ JPG · PNG · WEBP · GIF<br>รูปภาพจะปรากฏในกรอบทองบนผนัง</p>
+  </div>
+</div>
+
+<!-- Lock Notice -->
+<div id="lock-notice">
+  <p>𓂀 คลิกเพื่อเริ่มสำรวจ 𓂀</p>
+  <small>Click to re-capture mouse</small>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════════
+//   PYRAMID OF TUTANKHAMUN — Interactive 3D Environment
+//   Three.js R128 + Canvas API Textures
+// ═══════════════════════════════════════════════════════════════════
+
+const ROOM = { W: 44, H: 18, D: 72 };
+const NUM_FRAMES = 4;
+const FRAME_POSITIONS = [
+  { wall: 'left',  z: -18, label: 'กรอบตะวันตก · Wall I' },
+  { wall: 'left',  z:  12, label: 'กรอบตะวันตก · Wall II' },
+  { wall: 'right', z: -18, label: 'กรอบตะวันออก · Wall III' },
+  { wall: 'right', z:  12, label: 'กรอบตะวันออก · Wall IV' },
+];
+
+let scene, camera, renderer, clock;
+let torchLights = [], torchFlames = [], dustParticles;
+let pictureMeshes = [];
+let imageTextures = [null, null, null, null];
+let isLocked = false, isFadedIn = false;
+let moveDir = { fwd: 0, back: 0, left: 0, right: 0 };
+let yaw = 0, pitch = 0;
+const MOVE_SPEED = 0.12, RUN_SPEED = 0.26, SENSITIVITY = 0.0018;
+let isShift = false;
+let galleryOpen = false;
+
+// Column positions (for collision)
+const COL_POS = [];
+for (let i = -1; i <= 1; i += 2) {
+  for (let z = -20; z <= 20; z += 20) {
+    COL_POS.push({ x: i * 14, z: z });
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  CANVAS TEXTURE GENERATORS
+// ═══════════════════════════════════════════════════════════════════
+
+function noise(ctx, w, h, alpha = 0.04) {
+  for (let i = 0; i < w * h * 0.08; i++) {
+    const x = Math.random() * w, y = Math.random() * h;
+    const a = Math.random() < 0.5 ? alpha : alpha * 0.5;
+    ctx.fillStyle = `rgba(0,0,0,${a})`;
+    ctx.fillRect(x, y, 2, 2);
+  }
+}
+
+function rnd(min, max) { return min + Math.random() * (max - min); }
+
+// Glyph drawing helpers
+function drawAnkh(ctx, cx, cy, s) {
+  ctx.lineWidth = s * 0.1;
+  // Loop
+  ctx.beginPath();
+  ctx.ellipse(cx, cy - s * 0.28, s * 0.22, s * 0.22, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  // Vertical
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - s * 0.06);
+  ctx.lineTo(cx, cy + s * 0.5);
+  ctx.stroke();
+  // Horizontal
+  ctx.beginPath();
+  ctx.moveTo(cx - s * 0.3, cy + s * 0.1);
+  ctx.lineTo(cx + s * 0.3, cy + s * 0.1);
+  ctx.stroke();
+}
+
+function drawEyeOfHorus(ctx, cx, cy, s) {
+  ctx.lineWidth = s * 0.08;
+  ctx.beginPath();
+  ctx.moveTo(cx - s * 0.45, cy);
+  ctx.quadraticCurveTo(cx, cy - s * 0.28, cx + s * 0.45, cy);
+  ctx.quadraticCurveTo(cx, cy + s * 0.2, cx - s * 0.45, cy);
+  ctx.closePath(); ctx.stroke();
+  // Iris
+  ctx.beginPath();
+  ctx.arc(cx + s * 0.05, cy, s * 0.09, 0, Math.PI * 2);
+  ctx.fill();
+  // Eyebrow line
+  ctx.beginPath();
+  ctx.moveTo(cx - s * 0.35, cy - s * 0.22);
+  ctx.lineTo(cx + s * 0.35, cy - s * 0.22);
+  ctx.stroke();
+  // Tear marks
+  ctx.beginPath();
+  ctx.moveTo(cx + s * 0.25, cy + s * 0.12);
+  ctx.lineTo(cx + s * 0.15, cy + s * 0.38);
+  ctx.moveTo(cx + s * 0.15, cy + s * 0.38);
+  ctx.lineTo(cx + s * 0.42, cy + s * 0.28);
+  ctx.stroke();
+}
+
+function drawScarab(ctx, cx, cy, s) {
+  ctx.lineWidth = s * 0.08;
+  // Body (oval)
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, s * 0.28, s * 0.36, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  // Center line
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - s * 0.36); ctx.lineTo(cx, cy + s * 0.36); ctx.stroke();
+  // Wing lines
+  ctx.beginPath();
+  ctx.moveTo(cx - s * 0.28, cy - s * 0.1); ctx.lineTo(cx - s * 0.45, cy - s * 0.1); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx + s * 0.28, cy - s * 0.1); ctx.lineTo(cx + s * 0.45, cy - s * 0.1); ctx.stroke();
+  // Legs (3 per side)
+  for (let i = -1; i <= 1; i++) {
+    const ly = cy + i * s * 0.18;
+    ctx.beginPath(); ctx.moveTo(cx - s * 0.28, ly); ctx.lineTo(cx - s * 0.46, ly + s * 0.1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + s * 0.28, ly); ctx.lineTo(cx + s * 0.46, ly + s * 0.1); ctx.stroke();
+  }
+  // Head
+  ctx.beginPath();
+  ctx.arc(cx, cy - s * 0.42, s * 0.1, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+function drawBird(ctx, cx, cy, s) {
+  ctx.lineWidth = s * 0.08;
+  // Body
+  ctx.beginPath();
+  ctx.ellipse(cx + s * 0.05, cy + s * 0.1, s * 0.2, s * 0.15, -0.3, 0, Math.PI * 2);
+  ctx.stroke();
+  // Head
+  ctx.beginPath();
+  ctx.arc(cx - s * 0.15, cy - s * 0.15, s * 0.1, 0, Math.PI * 2);
+  ctx.stroke();
+  // Beak (ibis long curved beak)
+  ctx.beginPath();
+  ctx.moveTo(cx - s * 0.22, cy - s * 0.12);
+  ctx.quadraticCurveTo(cx - s * 0.5, cy + s * 0.12, cx - s * 0.42, cy + s * 0.26);
+  ctx.stroke();
+  // Tail
+  ctx.beginPath();
+  ctx.moveTo(cx + s * 0.22, cy + s * 0.05);
+  ctx.lineTo(cx + s * 0.42, cy - s * 0.1);
+  ctx.stroke();
+  // Legs
+  ctx.beginPath();
+  ctx.moveTo(cx + s * 0.05, cy + s * 0.25);
+  ctx.lineTo(cx, cy + s * 0.44);
+  ctx.moveTo(cx + s * 0.12, cy + s * 0.25);
+  ctx.lineTo(cx + s * 0.1, cy + s * 0.44);
+  ctx.stroke();
+}
+
+function drawSunDisk(ctx, cx, cy, s) {
+  ctx.lineWidth = s * 0.09;
+  // Sun circle
+  ctx.beginPath();
+  ctx.arc(cx, cy, s * 0.25, 0, Math.PI * 2);
+  ctx.stroke();
+  // Rays
+  for (let a = 0; a < Math.PI * 2; a += Math.PI / 6) {
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a) * s * 0.28, cy + Math.sin(a) * s * 0.28);
+    ctx.lineTo(cx + Math.cos(a) * s * 0.42, cy + Math.sin(a) * s * 0.42);
+    ctx.stroke();
+  }
+  // Cobras on sides (simplified)
+  ctx.beginPath();
+  ctx.moveTo(cx - s * 0.44, cy);
+  ctx.quadraticCurveTo(cx - s * 0.5, cy - s * 0.15, cx - s * 0.4, cy - s * 0.22);
+  ctx.moveTo(cx + s * 0.44, cy);
+  ctx.quadraticCurveTo(cx + s * 0.5, cy - s * 0.15, cx + s * 0.4, cy - s * 0.22);
+  ctx.stroke();
+}
+
+function drawLotus(ctx, cx, cy, s) {
+  ctx.lineWidth = s * 0.08;
+  // Stem
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + s * 0.42);
+  ctx.lineTo(cx, cy + s * 0.1);
+  ctx.stroke();
+  // Leaves on stem
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + s * 0.28);
+  ctx.quadraticCurveTo(cx - s * 0.22, cy + s * 0.2, cx - s * 0.18, cy + s * 0.1);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + s * 0.28);
+  ctx.quadraticCurveTo(cx + s * 0.22, cy + s * 0.2, cx + s * 0.18, cy + s * 0.1);
+  ctx.stroke();
+  // Center petal
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + s * 0.1);
+  ctx.quadraticCurveTo(cx - s * 0.06, cy - s * 0.28, cx, cy - s * 0.45);
+  ctx.quadraticCurveTo(cx + s * 0.06, cy - s * 0.28, cx, cy + s * 0.1);
+  ctx.closePath(); ctx.stroke();
+  // Side petals
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.quadraticCurveTo(cx - s * 0.3, cy - s * 0.22, cx - s * 0.28, cy - s * 0.38);
+  ctx.quadraticCurveTo(cx - s * 0.18, cy - s * 0.28, cx, cy);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.quadraticCurveTo(cx + s * 0.3, cy - s * 0.22, cx + s * 0.28, cy - s * 0.38);
+  ctx.quadraticCurveTo(cx + s * 0.18, cy - s * 0.28, cx, cy);
+  ctx.stroke();
+}
+
+function drawCartouche(ctx, cx, cy, s) {
+  ctx.lineWidth = s * 0.1;
+  // Oval frame
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, s * 0.28, s * 0.42, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  // Base line
+  ctx.beginPath();
+  ctx.moveTo(cx - s * 0.28, cy + s * 0.42);
+  ctx.lineTo(cx + s * 0.28, cy + s * 0.42);
+  ctx.stroke();
+  // Simple inner symbols
+  ctx.lineWidth = s * 0.06;
+  ctx.beginPath();
+  ctx.arc(cx, cy - s * 0.15, s * 0.1, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx - s * 0.12, cy + s * 0.06);
+  ctx.lineTo(cx + s * 0.12, cy + s * 0.06);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + s * 0.12);
+  ctx.lineTo(cx, cy + s * 0.28);
+  ctx.stroke();
+}
+
+function drawCobraStaff(ctx, cx, cy, s) {
+  ctx.lineWidth = s * 0.08;
+  // Staff
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + s * 0.45); ctx.lineTo(cx, cy - s * 0.1); ctx.stroke();
+  // Cobra head
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - s * 0.1);
+  ctx.quadraticCurveTo(cx + s * 0.2, cy - s * 0.2, cx + s * 0.14, cy - s * 0.42);
+  ctx.quadraticCurveTo(cx - s * 0.05, cy - s * 0.48, cx - s * 0.1, cy - s * 0.3);
+  ctx.quadraticCurveTo(cx - s * 0.02, cy - s * 0.15, cx, cy - s * 0.1);
+  ctx.stroke();
+  // Hood
+  ctx.beginPath();
+  ctx.ellipse(cx + s * 0.08, cy - s * 0.3, s * 0.12, s * 0.08, -0.5, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+const GLYPHS = [drawAnkh, drawEyeOfHorus, drawScarab, drawBird, drawSunDisk, drawLotus, drawCartouche, drawCobraStaff];
+
+function makeHieroglyphTexture(w = 512, h = 1024, baseColor = '#c4a46a') {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+
+  // Base stone color
+  ctx.fillStyle = baseColor;
+  ctx.fillRect(0, 0, w, h);
+  noise(ctx, w, h, 0.035);
+
+  // Faint stone cracks
+  ctx.strokeStyle = 'rgba(100,75,40,0.2)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath();
+    let cx = rnd(0, w), cy = rnd(0, h);
+    ctx.moveTo(cx, cy);
+    for (let j = 0; j < 8; j++) {
+      cx += rnd(-30, 30); cy += rnd(10, 40);
+      ctx.lineTo(cx, cy);
+    }
+    ctx.stroke();
+  }
+
+  // Gold outer border
+  ctx.strokeStyle = '#d4a017'; ctx.lineWidth = 7;
+  ctx.strokeRect(4, 4, w - 8, h - 8);
+  ctx.strokeStyle = 'rgba(212,160,23,0.5)'; ctx.lineWidth = 3;
+  ctx.strokeRect(14, 14, w - 28, h - 28);
+
+  // Gold divider lines (horizontal bands)
+  const bandH = h / 5;
+  for (let b = 1; b < 5; b++) {
+    ctx.strokeStyle = 'rgba(212,160,23,0.6)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(14, b * bandH); ctx.lineTo(w - 14, b * bandH); ctx.stroke();
+    ctx.strokeStyle = 'rgba(212,160,23,0.25)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(14, b * bandH - 5); ctx.lineTo(w - 14, b * bandH - 5); ctx.stroke();
+  }
+
+  // Draw glyph rows
+  const cols = 5, rowCount = 10;
+  const cellW = (w - 40) / cols;
+  const cellH = (h - 40) / rowCount;
+
+  ctx.strokeStyle = '#5a3310'; ctx.fillStyle = '#5a3310';
+  for (let row = 0; row < rowCount; row++) {
+    for (let col = 0; col < cols; col++) {
+      const gx = 20 + (col + 0.5) * cellW;
+      const gy = 20 + (row + 0.5) * cellH;
+      const gIdx = (row * cols + col) % GLYPHS.length;
+      const gs = Math.min(cellW, cellH) * 0.38;
+      ctx.save();
+      // Slight variation in color per glyph
+      const d = Math.floor(rnd(-15, 15));
+      ctx.strokeStyle = `rgb(${90+d},${51+d},${16+d})`;
+      ctx.fillStyle   = `rgb(${90+d},${51+d},${16+d})`;
+      GLYPHS[gIdx](ctx, gx, gy, gs);
+      ctx.restore();
+    }
+  }
+
+  return new THREE.CanvasTexture(c);
+}
+
+function makeStoneTexture(w = 512, h = 512, light = false) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  const base = light ? '#d4b880' : '#a08050';
+  ctx.fillStyle = base;
+  ctx.fillRect(0, 0, w, h);
+  noise(ctx, w, h, 0.05);
+
+  const BW = w / 4, BH = h / 8;
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 5; col++) {
+      const off = (row % 2) * (BW / 2);
+      const x = col * BW - off, y = row * BH;
+      const shade = rnd(0.82, 1.05);
+      const r = Math.min(255, Math.floor(parseInt(base.slice(1,3),16) * 16 / 10 * shade));
+      const g = Math.min(255, Math.floor(parseInt(base.slice(3,5),16) * 16 / 10 * shade));
+      const b = Math.min(255, Math.floor(parseInt(base.slice(5,7),16) * 16 / 10 * shade));
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fillRect(x + 1, y + 1, BW - 2, BH - 2);
+    }
+  }
+  // Mortar
+  ctx.strokeStyle = light ? '#8b6c3a' : '#5a4020';
+  ctx.lineWidth = 2;
+  for (let row = 0; row <= 8; row++) {
+    ctx.beginPath(); ctx.moveTo(0, row * BH); ctx.lineTo(w, row * BH); ctx.stroke();
+  }
+  for (let row = 0; row < 8; row++) {
+    const off = (row % 2) * (BW / 2);
+    for (let col = 0; col <= 5; col++) {
+      ctx.beginPath();
+      ctx.moveTo(col * BW - off, row * BH);
+      ctx.lineTo(col * BW - off, (row + 1) * BH);
+      ctx.stroke();
+    }
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+function makeFloorTexture(w = 512, h = 512) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#2a1e12';
+  ctx.fillRect(0, 0, w, h);
+  noise(ctx, w, h, 0.06);
+
+  const T = w / 8;
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 8; col++) {
+      const shade = rnd(0.75, 1.1);
+      ctx.fillStyle = `rgb(${Math.floor(55*shade)},${Math.floor(42*shade)},${Math.floor(25*shade)})`;
+      ctx.fillRect(col * T + 1, row * T + 1, T - 2, T - 2);
+      noise(ctx, T, T, 0.03);
+      // Tile corner dots
+      if (Math.random() < 0.3) {
+        ctx.fillStyle = 'rgba(212,160,23,0.12)';
+        ctx.beginPath();
+        ctx.arc(col * T + T / 2, row * T + T / 2, T * 0.08, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+  // Gold grout lines
+  ctx.strokeStyle = 'rgba(212,160,23,0.3)'; ctx.lineWidth = 2;
+  for (let i = 0; i <= 8; i++) {
+    ctx.beginPath(); ctx.moveTo(i * T, 0); ctx.lineTo(i * T, h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i * T); ctx.lineTo(w, i * T); ctx.stroke();
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+function makeCeilingTexture(w = 512, h = 512) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  // Deep blue astronomical ceiling (like actual Egyptian tombs)
+  ctx.fillStyle = '#0a0818';
+  ctx.fillRect(0, 0, w, h);
+
+  // Star field
+  for (let i = 0; i < 300; i++) {
+    const x = Math.random() * w, y = Math.random() * h;
+    const r = rnd(0.5, 2);
+    const a = rnd(0.4, 1);
+    ctx.fillStyle = `rgba(255,240,180,${a})`;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Solar boat in center
+  ctx.strokeStyle = 'rgba(212,160,23,0.6)'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(w/2, h/2 + 30, 120, 22, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  // Sun disk on boat
+  ctx.strokeStyle = 'rgba(212,160,23,0.8)';
+  ctx.beginPath(); ctx.arc(w/2, h/2, 28, 0, Math.PI * 2); ctx.stroke();
+  for (let a = 0; a < Math.PI * 2; a += Math.PI / 8) {
+    ctx.beginPath();
+    ctx.moveTo(w/2 + Math.cos(a)*30, h/2 + Math.sin(a)*30);
+    ctx.lineTo(w/2 + Math.cos(a)*42, h/2 + Math.sin(a)*42);
+    ctx.stroke();
+  }
+
+  // Egyptian constellations (simplified dots + lines)
+  ctx.fillStyle = 'rgba(212,160,23,0.7)';
+  const stars = [[80,80],[130,60],[110,110],[80,150],[50,120],[180,80],[230,100],[260,60],[220,140],[300,90],[340,110],[360,70],[310,150],[400,80],[440,120],[460,70],[420,160],[100,250],[150,280],[130,310],[80,300],[200,260],[250,290],[230,320],[180,340],[350,260],[400,280],[380,310],[440,260],[100,400],[160,420],[140,450],[200,410],[260,430],[300,400],[350,430],[400,460],[430,400],[460,430]];
+  stars.forEach(([x, y]) => {
+    ctx.beginPath(); ctx.arc(x, y, rnd(1.2, 2.5), 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Gold border
+  ctx.strokeStyle = 'rgba(212,160,23,0.4)'; ctx.lineWidth = 6;
+  ctx.strokeRect(3, 3, w-6, h-6);
+  return new THREE.CanvasTexture(c);
+}
+
+function makeColumnTexture(w = 128, h = 512) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#c8a870';
+  ctx.fillRect(0, 0, w, h);
+  noise(ctx, w, h, 0.04);
+
+  // Vertical grooves (fluting)
+  for (let i = 1; i <= 4; i++) {
+    const x = i * (w / 5);
+    ctx.strokeStyle = 'rgba(80,55,20,0.35)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+  }
+
+  // Horizontal bands at top and bottom
+  ctx.fillStyle = 'rgba(212,160,23,0.5)';
+  ctx.fillRect(0, 0, w, 18);
+  ctx.fillRect(0, h - 18, w, 18);
+  ctx.fillRect(0, h/2 - 5, w, 10);
+
+  // Hieroglyph stripe in middle
+  const s = w * 0.38;
+  ctx.strokeStyle = '#5a3815'; ctx.fillStyle = '#5a3815';
+  drawAnkh(ctx, w/2, h/2 - h*0.22, s);
+  drawEyeOfHorus(ctx, w/2, h/2 + h*0.16, s);
+  return new THREE.CanvasTexture(c);
+}
+
+function makeGoldTexture(w = 256, h = 256) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, '#b8860b');
+  grad.addColorStop(0.25, '#daa520');
+  grad.addColorStop(0.5, '#ffd700');
+  grad.addColorStop(0.75, '#daa520');
+  grad.addColorStop(1, '#b8860b');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+  noise(ctx, w, h, 0.03);
+
+  // Ornamental pattern
+  ctx.strokeStyle = 'rgba(180,120,0,0.4)'; ctx.lineWidth = 1.5;
+  for (let y = 16; y < h; y += 32) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  }
+  for (let x = 16; x < w; x += 32) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    for (let y = 16; y < h; y += 32) {
+      ctx.fillStyle = 'rgba(255,255,180,0.2)';
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+function makeFramePlaceholderTexture(w = 256, h = 320) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#150e07';
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = 'rgba(212,160,23,0.25)'; ctx.lineWidth = 2;
+  for (let y = 0; y < h; y += 32) {
+    for (let x = 0; x < w; x += 32) {
+      if ((x / 32 + y / 32) % 2 === 0) {
+        ctx.strokeRect(x, y, 32, 32);
+      }
+    }
+  }
+
+  ctx.fillStyle = 'rgba(212,160,23,0.15)';
+  ctx.strokeStyle = 'rgba(212,160,23,0.5)'; ctx.lineWidth = 3;
+  drawEyeOfHorus(ctx, w/2, h/2, Math.min(w,h)*0.32);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(212,160,23,0.3)'; ctx.lineWidth = 4;
+  ctx.strokeRect(8, 8, w-16, h-16);
+  return new THREE.CanvasTexture(c);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  SCENE SETUP
+// ═══════════════════════════════════════════════════════════════════
+
+function init() {
+  clock = new THREE.Clock();
+  scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x100800, 0.028);
+  scene.background = new THREE.Color(0x100800);
+
+  renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+
+  camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 200);
+  camera.position.set(0, 5.5, 28);
+
+  // Lighting
+  scene.add(new THREE.AmbientLight(0x1a0d05, 0.35));
+
+  // Torches: 4 positions
+  const torchPoss = [
+    { x: -16, z: -20 }, { x: 16, z: -20 },
+    { x: -16, z:  20 }, { x: 16, z:  20 },
+  ];
+  torchPoss.forEach((p, i) => {
+    const pl = new THREE.PointLight(0xff8822, 2.8, 28, 2);
+    pl.position.set(p.x, 8.2, p.z);
+    pl.castShadow = true;
+    pl.shadow.mapSize.set(256, 256);
+    pl.shadow.camera.near = 0.1;
+    pl.shadow.camera.far = 28;
+    scene.add(pl);
+    torchLights.push(pl);
+  });
+
+  // Faint fill light from sarcophagus
+  const sarcLight = new THREE.PointLight(0xffd080, 0.7, 20, 2);
+  sarcLight.position.set(0, 3, -2);
+  scene.add(sarcLight);
+
+  buildRoom();
+  buildColumns();
+  buildSarcophagus();
+  buildTorches(torchPoss);
+  buildPictureFrames();
+  buildDust();
+  buildAnubisGuardians();
+
+  window.addEventListener('resize', onResize);
+}
+
+function buildRoom() {
+  const wallTex = makeHieroglyphTexture(512, 1024);
+  wallTex.wrapS = wallTex.wrapT = THREE.RepeatWrapping;
+  wallTex.repeat.set(3, 1);
+
+  const stoneTex = makeStoneTexture(512, 512);
+  stoneTex.wrapS = stoneTex.wrapT = THREE.RepeatWrapping;
+  stoneTex.repeat.set(4, 2);
+
+  const floorTex = makeFloorTexture(512, 512);
+  floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
+  floorTex.repeat.set(6, 8);
+
+  const ceilTex = makeCeilingTexture(512, 512);
+  ceilTex.wrapS = ceilTex.wrapT = THREE.RepeatWrapping;
+  ceilTex.repeat.set(3, 4);
+
+  const wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.88, metalness: 0.02 });
+  const stoneMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.92, metalness: 0 });
+  const floorMat = new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.85, metalness: 0.08 });
+  const ceilMat  = new THREE.MeshStandardMaterial({ map: ceilTex, roughness: 0.9, metalness: 0 });
+
+  const { W, H, D } = ROOM;
+
+  // Floor
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  // Ceiling (flat, with slight inward slope suggestion via geometry)
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), ceilMat);
+  ceil.rotation.x = Math.PI / 2;
+  ceil.position.y = H;
+  scene.add(ceil);
+
+  // Left wall (X = -W/2)
+  const lw = new THREE.Mesh(new THREE.PlaneGeometry(D, H), wallMat);
+  lw.rotation.y = Math.PI / 2;
+  lw.position.set(-W/2, H/2, 0);
+  lw.receiveShadow = true;
+  scene.add(lw);
+
+  // Right wall
+  const rw = new THREE.Mesh(new THREE.PlaneGeometry(D, H), wallMat);
+  rw.rotation.y = -Math.PI / 2;
+  rw.position.set(W/2, H/2, 0);
+  rw.receiveShadow = true;
+  scene.add(rw);
+
+  // Back wall (Z = -D/2)
+  const bw = new THREE.Mesh(new THREE.PlaneGeometry(W, H), stoneMat);
+  bw.position.set(0, H/2, -D/2);
+  bw.receiveShadow = true;
+  scene.add(bw);
+
+  // Front wall (Z = +D/2) — entrance opening
+  // Two side slabs
+  const fwMat = stoneMat;
+  const fwSide = W / 5;
+  const fw1 = new THREE.Mesh(new THREE.PlaneGeometry(fwSide, H), fwMat);
+  fw1.rotation.y = Math.PI;
+  fw1.position.set(-W/2 + fwSide/2, H/2, D/2);
+  scene.add(fw1);
+  const fw2 = new THREE.Mesh(new THREE.PlaneGeometry(fwSide, H), fwMat);
+  fw2.rotation.y = Math.PI;
+  fw2.position.set(W/2 - fwSide/2, H/2, D/2);
+  scene.add(fw2);
+  // Lintel above entrance
+  const lintelH = H - 12;
+  const fw3 = new THREE.Mesh(new THREE.PlaneGeometry(W - fwSide*2, lintelH), fwMat);
+  fw3.rotation.y = Math.PI;
+  fw3.position.set(0, H/2 + (H - lintelH)/2, D/2);
+  scene.add(fw3);
+
+  // Slanted ceiling side panels (gives pyramid feeling)
+  const slopeMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.9, side: THREE.DoubleSide });
+  const slopeW = 8, slopeL = D;
+  const slope1 = new THREE.Mesh(new THREE.PlaneGeometry(slopeW, slopeL), slopeMat);
+  slope1.rotation.z = -Math.PI * 0.12;
+  slope1.position.set(-W/2 + slopeW * 0.3, H + 2, 0);
+  scene.add(slope1);
+  const slope2 = new THREE.Mesh(new THREE.PlaneGeometry(slopeW, slopeL), slopeMat);
+  slope2.rotation.z = Math.PI * 0.12;
+  slope2.position.set(W/2 - slopeW * 0.3, H + 2, 0);
+  scene.add(slope2);
+
+  // Gold baseboard trim
+  const goldTex = makeGoldTexture();
+  const trimMat = new THREE.MeshStandardMaterial({ map: goldTex, roughness: 0.25, metalness: 0.85, color: 0xd4a017 });
+  const trimH = 0.45;
+
+  const lTrim = new THREE.Mesh(new THREE.BoxGeometry(0.15, trimH, D), trimMat);
+  lTrim.position.set(-W/2 + 0.07, trimH/2, 0); scene.add(lTrim);
+  const rTrim = new THREE.Mesh(new THREE.BoxGeometry(0.15, trimH, D), trimMat);
+  rTrim.position.set(W/2 - 0.07, trimH/2, 0); scene.add(rTrim);
+  const bTrim = new THREE.Mesh(new THREE.BoxGeometry(W, trimH, 0.15), trimMat);
+  bTrim.position.set(0, trimH/2, -D/2 + 0.07); scene.add(bTrim);
+
+  // Gold cornice trim (top of walls)
+  const corniceH = 0.6;
+  const lcornice = new THREE.Mesh(new THREE.BoxGeometry(0.3, corniceH, D), trimMat);
+  lcornice.position.set(-W/2 + 0.15, H - corniceH/2, 0); scene.add(lcornice);
+  const rcornice = new THREE.Mesh(new THREE.BoxGeometry(0.3, corniceH, D), trimMat);
+  rcornice.position.set(W/2 - 0.15, H - corniceH/2, 0); scene.add(rcornice);
+  const bcornice = new THREE.Mesh(new THREE.BoxGeometry(W, corniceH, 0.3), trimMat);
+  bcornice.position.set(0, H - corniceH/2, -D/2 + 0.15); scene.add(bcornice);
+
+  // Offering table / altar platform
+  const altarMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.8 });
+  const altarBase = new THREE.Mesh(new THREE.BoxGeometry(8, 0.5, 4), altarMat);
+  altarBase.position.set(0, 0.25, -30);
+  altarBase.castShadow = true; altarBase.receiveShadow = true;
+  scene.add(altarBase);
+
+  // Canopic jars on altar
+  buildCanopicJars(altarBase.position);
+}
+
+function buildColumns() {
+  const colTex = makeColumnTexture(128, 512);
+  const colMat = new THREE.MeshStandardMaterial({ map: colTex, roughness: 0.85, metalness: 0.02 });
+  const goldTex = makeGoldTexture();
+  const capMat = new THREE.MeshStandardMaterial({ map: goldTex, roughness: 0.2, metalness: 0.8, color: 0xd4a017 });
+
+  const colH = ROOM.H;
+  COL_POS.forEach(({ x, z }) => {
+    // Column shaft
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, colH - 2, 16), colMat);
+    shaft.position.set(x, colH / 2, z);
+    shaft.castShadow = shaft.receiveShadow = true;
+    scene.add(shaft);
+
+    // Capital (top)
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 0.9, 1.5, 16), capMat);
+    cap.position.set(x, colH - 0.75, z);
+    scene.add(cap);
+    // Capital block
+    const capBlock = new THREE.Mesh(new THREE.BoxGeometry(3, 0.6, 3), capMat);
+    capBlock.position.set(x, colH - 0.3, z);
+    scene.add(capBlock);
+
+    // Base
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.5, 0.7, 16), capMat);
+    base.position.set(x, 0.35, z);
+    scene.add(base);
+
+    // Hieroglyphic band on shaft mid
+    const bandTex = makeHieroglyphTexture(256, 128, '#c0985e');
+    const bandMat = new THREE.MeshStandardMaterial({ map: bandTex, roughness: 0.8 });
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.92, 1.2, 16), bandMat);
+    band.position.set(x, colH * 0.45, z);
+    scene.add(band);
+  });
+}
+
+function buildSarcophagus() {
+  const goldTex = makeGoldTexture(256, 256);
+  const goldMat = new THREE.MeshStandardMaterial({ map: goldTex, roughness: 0.18, metalness: 0.92, color: 0xd4a017 });
+  const darkGoldMat = new THREE.MeshStandardMaterial({ color: 0x8b6914, roughness: 0.3, metalness: 0.75 });
+
+  // Sarcophagus base
+  const base = new THREE.Mesh(new THREE.BoxGeometry(5, 1, 11), darkGoldMat);
+  base.position.set(0, 0.5, -4);
+  base.castShadow = true; scene.add(base);
+
+  // Sarcophagus body
+  const body = new THREE.Mesh(new THREE.BoxGeometry(4, 2.8, 10.5), goldMat);
+  body.position.set(0, 2, -4);
+  body.castShadow = true; scene.add(body);
+
+  // Lid (slightly raised)
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(4, 0.5, 10.5), goldMat);
+  lid.position.set(0, 3.45, -4);
+  scene.add(lid);
+
+  // Face mask on lid (simplified golden face)
+  const headBase = new THREE.Mesh(new THREE.SphereGeometry(1.1, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.6), goldMat);
+  headBase.position.set(0, 4.1, -8);
+  scene.add(headBase);
+
+  // Headdress (nemes)
+  const headdressMat = new THREE.MeshStandardMaterial({ color: 0x1a3060, roughness: 0.4, metalness: 0.2 });
+  const hdSide1 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 2.2, 0.3), headdressMat);
+  hdSide1.position.set(-1.3, 4.2, -8.4);
+  scene.add(hdSide1);
+  const hdSide2 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 2.2, 0.3), headdressMat);
+  hdSide2.position.set(1.3, 4.2, -8.4);
+  scene.add(hdSide2);
+
+  // Gold crossed arms (Osiris posture)
+  const armMat = goldMat;
+  const arm1 = new THREE.Mesh(new THREE.BoxGeometry(3, 0.3, 0.5), armMat);
+  arm1.rotation.z = 0.4; arm1.position.set(-0.3, 3.7, -6.5);
+  scene.add(arm1);
+  const arm2 = new THREE.Mesh(new THREE.BoxGeometry(3, 0.3, 0.5), armMat);
+  arm2.rotation.z = -0.4; arm2.position.set(0.3, 3.7, -6.5);
+  scene.add(arm2);
+
+  // Crook (heka) and flail
+  const crookMat = new THREE.MeshStandardMaterial({ color: 0xffd700, roughness: 0.15, metalness: 0.9 });
+  const crook = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.8, 8), crookMat);
+  crook.rotation.z = 0.6; crook.position.set(-0.8, 4.4, -6.2);
+  scene.add(crook);
+
+  // Emissive glow stripe on sarcophagus
+  const glowMat = new THREE.MeshStandardMaterial({ color: 0xffd040, emissive: 0xffd040, emissiveIntensity: 0.15, metalness: 0.9 });
+  const glowStripe = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.18, 10.6), glowMat);
+  glowStripe.position.set(0, 3.0, -4);
+  scene.add(glowStripe);
+}
+
+function buildTorches(torchPoss) {
+  const goldTex = makeGoldTexture(64, 64);
+  const brazierMat = new THREE.MeshStandardMaterial({ map: goldTex, roughness: 0.3, metalness: 0.8, color: 0xc07000 });
+  const flameMat = new THREE.MeshStandardMaterial({
+    color: 0xff8800, emissive: 0xff4400, emissiveIntensity: 1.2,
+    transparent: true, opacity: 0.85, roughness: 0.5
+  });
+  const flameCoreMat = new THREE.MeshStandardMaterial({
+    color: 0xffff80, emissive: 0xffff00, emissiveIntensity: 2.0,
+    transparent: true, opacity: 0.7, roughness: 0.3
+  });
+
+  torchPoss.forEach((p, i) => {
+    const wallSide = p.x < 0 ? -1 : 1;
+    const wallX = wallSide * (ROOM.W / 2 - 0.25);
+
+    // Wall bracket
+    const bracket = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.25, 0.7), brazierMat);
+    bracket.position.set(wallX + wallSide * -0.5, 7.8, p.z);
+    bracket.castShadow = true;
+    scene.add(bracket);
+
+    // Arm
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.0, 8), brazierMat);
+    arm.rotation.z = Math.PI / 2;
+    arm.position.set(wallX + wallSide * -1.1, 8.0, p.z);
+    scene.add(arm);
+
+    // Brazier bowl
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.25, 0.5, 12), brazierMat);
+    bowl.position.set(wallX + wallSide * -1.6, 8.1, p.z);
+    scene.add(bowl);
+
+    // Flame (outer)
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.0, 8), flameMat.clone());
+    flame.position.set(wallX + wallSide * -1.6, 8.72, p.z);
+    scene.add(flame);
+    torchFlames.push({ mesh: flame, baseY: 8.72, ox: wallX + wallSide * -1.6, oz: p.z, phase: i * 1.3 });
+
+    // Flame core
+    const core = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.6, 8), flameCoreMat.clone());
+    core.position.set(wallX + wallSide * -1.6, 8.9, p.z);
+    scene.add(core);
+    torchFlames.push({ mesh: core, baseY: 8.9, ox: wallX + wallSide * -1.6, oz: p.z, phase: i * 1.3 + 0.5, isCore: true });
+  });
+}
+
+function buildCanopicJars(altarPos) {
+  const jarMat = new THREE.MeshStandardMaterial({ color: 0xd4a017, roughness: 0.25, metalness: 0.75 });
+  const jarPositions = [{ x: -2.5, z: 0 }, { x: -0.8, z: 0 }, { x: 0.8, z: 0 }, { x: 2.5, z: 0 }];
+
+  jarPositions.forEach((jp, i) => {
+    // Body
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.28, 1.0, 12), jarMat);
+    body.position.set(altarPos.x + jp.x, altarPos.z + 1.0, altarPos.z + jp.z - 30);
+    body.castShadow = true;
+    scene.add(body);
+    // Lid (animal heads)
+    const lidMat = new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xd4a017 : 0x2060a0, roughness: 0.4, metalness: 0.5 });
+    const lid = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 8, 0, Math.PI*2, 0, Math.PI*0.55), lidMat);
+    lid.position.set(altarPos.x + jp.x, altarPos.z + 1.56, altarPos.z + jp.z - 30);
+    scene.add(lid);
+  });
+}
+
+function buildPictureFrames() {
+  const goldTex = makeGoldTexture(64, 64);
+  const frameMat = new THREE.MeshStandardMaterial({ map: goldTex, roughness: 0.2, metalness: 0.9, color: 0xd4a017 });
+  const defaultTex = makeFramePlaceholderTexture(256, 320);
+
+  FRAME_POSITIONS.forEach((fp, i) => {
+    const side = fp.wall === 'left' ? -1 : 1;
+    const wallX = side * (ROOM.W / 2 - 0.12);
+    const rotY = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+
+    // Frame border (outer)
+    const frameGroup = new THREE.Group();
+
+    // Gold outer frame bars
+    const fw = 4.5, fh = 5.5, ft = 0.3, fd = 0.25;
+    const frameBarMat = frameMat;
+    const top    = new THREE.Mesh(new THREE.BoxGeometry(fw + ft*2, ft, fd), frameBarMat);
+    top.position.y = fh/2 + ft/2;
+    frameGroup.add(top);
+    const bottom = new THREE.Mesh(new THREE.BoxGeometry(fw + ft*2, ft, fd), frameBarMat);
+    bottom.position.y = -fh/2 - ft/2;
+    frameGroup.add(bottom);
+    const left   = new THREE.Mesh(new THREE.BoxGeometry(ft, fh + ft*2, fd), frameBarMat);
+    left.position.x = -fw/2 - ft/2;
+    frameGroup.add(left);
+    const right  = new THREE.Mesh(new THREE.BoxGeometry(ft, fh + ft*2, fd), frameBarMat);
+    right.position.x = fw/2 + ft/2;
+    frameGroup.add(right);
+
+    // Decorative corner pieces
+    [[1,1],[-1,1],[1,-1],[-1,-1]].forEach(([sx, sy]) => {
+      const corner = new THREE.Mesh(new THREE.BoxGeometry(ft*1.5, ft*1.5, fd*1.5), frameBarMat);
+      corner.position.set(sx*(fw/2 + ft/2), sy*(fh/2 + ft/2), fd * 0.1);
+      frameGroup.add(corner);
+    });
+
+    // Canvas (picture surface)
+    const picMat = new THREE.MeshStandardMaterial({ map: defaultTex, roughness: 0.7, metalness: 0.0 });
+    const pic = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh), picMat);
+    pic.position.z = 0.08;
+    frameGroup.add(pic);
+    pictureMeshes.push(pic);
+
+    // Position the whole frame on the wall
+    frameGroup.rotation.y = rotY;
+    frameGroup.position.set(wallX, 8.5, fp.z);
+    scene.add(frameGroup);
+  });
+}
+
+function buildDust() {
+  const count = 600;
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    pos[i*3]   = (Math.random() - 0.5) * ROOM.W * 0.9;
+    pos[i*3+1] = Math.random() * ROOM.H;
+    pos[i*3+2] = (Math.random() - 0.5) * ROOM.D * 0.9;
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({ color: 0xffcc88, size: 0.05, transparent: true, opacity: 0.35 });
+  dustParticles = new THREE.Points(geo, mat);
+  scene.add(dustParticles);
+}
+
+function buildAnubisGuardians() {
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0x1a1208, roughness: 0.85, metalness: 0.1 });
+  const goldMat  = new THREE.MeshStandardMaterial({ color: 0xd4a017, roughness: 0.2, metalness: 0.85 });
+
+  [{ x: -5, z: 26 }, { x: 5, z: 26 }].forEach((pos) => {
+    const g = new THREE.Group();
+    // Torso
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.75, 2.6, 10), stoneMat);
+    torso.position.y = 1.5; g.add(torso);
+    // Legs (stylized block)
+    const legs = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.2, 0.7), stoneMat);
+    legs.position.y = 0.0; g.add(legs);
+    // Head (Anubis: elongated jackal head)
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), stoneMat);
+    head.position.y = 3.2; g.add(head);
+    // Ears (pointed)
+    const earMat = stoneMat;
+    const ear1 = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.65, 6), earMat);
+    ear1.position.set(-0.28, 3.82, 0.1); g.add(ear1);
+    const ear2 = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.65, 6), earMat);
+    ear2.position.set(0.28, 3.82, 0.1); g.add(ear2);
+    // Collar
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.2, 12), goldMat);
+    collar.position.y = 2.85; g.add(collar);
+    // Staff
+    const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 4.0, 8), goldMat);
+    staff.rotation.z = 0.15; staff.position.set(0.8, 2.2, 0); g.add(staff);
+    // Base
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.4, 1.2), stoneMat);
+    base.position.y = -1.0; g.add(base);
+
+    g.position.set(pos.x, 1.0, pos.z);
+    g.castShadow = true;
+    scene.add(g);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  CONTROLS
+// ═══════════════════════════════════════════════════════════════════
+
+const keyDown = {};
+document.addEventListener('keydown', e => {
+  keyDown[e.code] = true;
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') isShift = true;
+  if (e.code === 'Tab') { e.preventDefault(); toggleGallery(); }
+  if (e.code === 'Escape' && isFadedIn) showLockNotice();
+});
+document.addEventListener('keyup', e => {
+  keyDown[e.code] = false;
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') isShift = false;
+});
+
+document.addEventListener('mousemove', e => {
+  if (!isLocked) return;
+  yaw   -= e.movementX * SENSITIVITY;
+  pitch -= e.movementY * SENSITIVITY;
+  pitch = Math.max(-Math.PI * 0.42, Math.min(Math.PI * 0.42, pitch));
+});
+
+document.addEventListener('pointerlockchange', () => {
+  isLocked = document.pointerLockElement === document.getElementById('c');
+  document.getElementById('lock-notice').classList.toggle('show', !isLocked && isFadedIn && !galleryOpen);
+  document.getElementById('crosshair').style.opacity = isLocked ? '1' : '0';
+});
+
+document.getElementById('c').addEventListener('click', () => {
+  if (isFadedIn && !galleryOpen) {
+    document.getElementById('c').requestPointerLock();
+  }
+});
+
+function getMovementVector() {
+  const fwd = (keyDown['KeyW'] || keyDown['ArrowUp'])    ? 1 : 0;
+  const back= (keyDown['KeyS'] || keyDown['ArrowDown'])  ? 1 : 0;
+  const l   = (keyDown['KeyA'] || keyDown['ArrowLeft'])  ? 1 : 0;
+  const r   = (keyDown['KeyD'] || keyDown['ArrowRight']) ? 1 : 0;
+  return { fwd, back, left: l, right: r };
+}
+
+function applyMovement(dt) {
+  const mv = getMovementVector();
+  const speed = (isShift ? RUN_SPEED : MOVE_SPEED) * Math.min(dt * 60, 2);
+  if (!mv.fwd && !mv.back && !mv.left && !mv.right) return;
+
+  const dir = new THREE.Vector3();
+  dir.z = mv.back  - mv.fwd;
+  dir.x = mv.right - mv.left;
+  dir.applyEuler(new THREE.Euler(0, yaw, 0));
+  dir.normalize().multiplyScalar(speed);
+
+  const newPos = camera.position.clone().add(dir);
+  newPos.y = 5.5; // Lock eye height
+
+  // Room bounds
+  const hw = ROOM.W / 2 - 1.2, hd = ROOM.D / 2 - 1.5;
+  newPos.x = Math.max(-hw, Math.min(hw, newPos.x));
+  newPos.z = Math.max(-hd, Math.min(hd, newPos.z));
+
+  // Column avoidance
+  COL_POS.forEach(cp => {
+    const dx = newPos.x - cp.x, dz = newPos.z - cp.z;
+    const dist = Math.sqrt(dx*dx + dz*dz);
+    if (dist < 1.4) {
+      const a = Math.atan2(dz, dx);
+      newPos.x = cp.x + Math.cos(a) * 1.4;
+      newPos.z = cp.z + Math.sin(a) * 1.4;
+    }
+  });
+
+  // Sarcophagus avoidance (box centered at 0, -4)
+  if (newPos.x > -3 && newPos.x < 3 && newPos.z > -10 && newPos.z < 3) {
+    const cx = 0, cz = -4;
+    const dx = newPos.x - cx, dz = newPos.z - cz;
+    if (Math.abs(dx) < 3.2 && Math.abs(dz) < 6.5) {
+      if (Math.abs(dx) < Math.abs(dz)) newPos.z = cz + Math.sign(dz) * 6.5;
+      else newPos.x = cx + Math.sign(dx) * 3.2;
+    }
+  }
+
+  camera.position.copy(newPos);
+}
+
+function updateCamera() {
+  const euler = new THREE.Euler(pitch, yaw, 0, 'YXZ');
+  camera.quaternion.setFromEuler(euler);
+
+  // Update compass
+  const deg = Math.round((-yaw * 180 / Math.PI) % 360);
+  document.getElementById('compass-needle').style.transform =
+    `translate(-50%, -100%) rotate(${yaw * 180 / Math.PI}deg)`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  ANIMATION LOOP
+// ═══════════════════════════════════════════════════════════════════
+
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  const dt = clock.getDelta ? 0.016 : 0.016;
+
+  // Torch flickering
+  torchLights.forEach((pl, i) => {
+    const flicker = 0.7 + 0.55 * Math.sin(t * 7.3 + i * 2.1) * Math.sin(t * 13.7 + i) * Math.sin(t * 3.9 + i * 4.5);
+    pl.intensity = flicker * 3.2;
+    pl.color.setHSL(0.068 + Math.sin(t * 5 + i) * 0.015, 0.9, 0.55 + flicker * 0.1);
+  });
+
+  // Flame animation
+  torchFlames.forEach(f => {
+    const s = t * 8 + f.phase;
+    f.mesh.position.y = f.baseY + Math.sin(s) * 0.06 + Math.sin(s * 1.7) * 0.03;
+    f.mesh.position.x = f.ox + Math.sin(s * 1.3) * 0.04;
+    f.mesh.rotation.y = t * 2 + f.phase;
+    const flkr = 0.8 + 0.2 * Math.sin(s * 2.1);
+    f.mesh.scale.set(flkr, 0.92 + Math.sin(s) * 0.12, flkr);
+    if (f.mesh.material) f.mesh.material.emissiveIntensity = f.isCore ? 1.5 + Math.sin(s) * 0.5 : 0.8 + Math.sin(s * 1.4) * 0.3;
+  });
+
+  // Dust motes
+  if (dustParticles) {
+    const pos = dustParticles.geometry.attributes.position.array;
+    for (let i = 0; i < pos.length; i += 3) {
+      pos[i+1] += 0.003 * Math.sin(t * 0.5 + i);
+      if (pos[i+1] > ROOM.H) pos[i+1] = 0;
+      pos[i] += Math.sin(t * 0.3 + i * 0.1) * 0.0015;
+    }
+    dustParticles.geometry.attributes.position.needsUpdate = true;
+  }
+
+  applyMovement(dt);
+  updateCamera();
+
+  renderer.render(scene, camera);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  IMAGE UPLOAD
+// ═══════════════════════════════════════════════════════════════════
+
+function updatePictureFrame(slotIndex, imageDataURL) {
+  const img = new Image();
+  img.onload = () => {
+    const tex = new THREE.Texture(img);
+    tex.needsUpdate = true;
+    tex.encoding = THREE.sRGBEncoding;
+    imageTextures[slotIndex] = tex;
+    if (pictureMeshes[slotIndex]) {
+      pictureMeshes[slotIndex].material.map = tex;
+      pictureMeshes[slotIndex].material.needsUpdate = true;
+    }
+  };
+  img.src = imageDataURL;
+}
+
+function clearFrame(slotIndex) {
+  const defaultTex = makeFramePlaceholderTexture(256, 320);
+  imageTextures[slotIndex] = null;
+  if (pictureMeshes[slotIndex]) {
+    pictureMeshes[slotIndex].material.map = defaultTex;
+    pictureMeshes[slotIndex].material.needsUpdate = true;
+  }
+  // Reset preview
+  const preview = document.getElementById(`slot-preview-${slotIndex}`);
+  if (preview) {
+    preview.innerHTML = '<span class="empty-glyph">𓂀</span>';
+  }
+  const removeBtn = document.getElementById(`slot-remove-${slotIndex}`);
+  if (removeBtn) removeBtn.classList.remove('visible');
+  const status = document.getElementById(`slot-status-${slotIndex}`);
+  if (status) status.textContent = 'ว่าง';
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  UI
+// ═══════════════════════════════════════════════════════════════════
+
+function buildGalleryUI() {
+  const container = document.getElementById('frameSlots');
+  const slotLabels = ['𓁆 ทิศตะวันตก I', '𓁆 ทิศตะวันตก II', '𓁇 ทิศตะวันออก I', '𓁇 ทิศตะวันออก II'];
+
+  FRAME_POSITIONS.forEach((fp, i) => {
+    const slot = document.createElement('div');
+    slot.className = 'frame-slot';
+    slot.innerHTML = `
+      <div class="slot-header">
+        <div class="slot-num">${i + 1}</div>
+        <div class="slot-info">
+          <div class="slot-label">${slotLabels[i]}</div>
+          <div class="slot-status" id="slot-status-${i}">ว่าง</div>
+        </div>
+      </div>
+      <div class="slot-preview" id="slot-preview-${i}">
+        <span class="empty-glyph">𓂀</span>
+      </div>
+      <input type="file" accept="image/*" class="slot-input" id="slot-input-${i}">
+      <button class="slot-remove" id="slot-remove-${i}">✕ ลบรูป</button>
+    `;
+    container.appendChild(slot);
+
+    const preview = slot.querySelector('.slot-preview');
+    const input = slot.querySelector('.slot-input');
+    const removeBtn = slot.querySelector('.slot-remove');
+
+    preview.addEventListener('click', () => input.click());
+
+    input.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataURL = ev.target.result;
+        updatePictureFrame(i, dataURL);
+
+        // Update preview
+        preview.innerHTML = `<img src="${dataURL}" alt="frame ${i+1}">`;
+        removeBtn.classList.add('visible');
+        document.getElementById(`slot-status-${i}`).textContent = 'มีรูปภาพ ✓';
+      };
+      reader.readAsDataURL(file);
+      input.value = ''; // Reset so same file can be re-selected
+    });
+
+    removeBtn.addEventListener('click', () => clearFrame(i));
+  });
+}
+
+function toggleGallery() {
+  galleryOpen = !galleryOpen;
+  const panel = document.getElementById('gallery-panel');
+  panel.classList.toggle('hidden', !galleryOpen);
+  if (galleryOpen) {
+    document.exitPointerLock();
+    document.getElementById('lock-notice').classList.remove('show');
+  } else {
+    setTimeout(() => {
+      if (!galleryOpen) document.getElementById('c').requestPointerLock();
+    }, 300);
+  }
+}
+
+function showLockNotice() {
+  if (!galleryOpen) document.getElementById('lock-notice').classList.add('show');
+}
+
+function onResize() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  BOOT
+// ═══════════════════════════════════════════════════════════════════
+
+init();
+buildGalleryUI();
+animate();
+
+document.getElementById('enterBtn').addEventListener('click', () => {
+  const overlay = document.getElementById('intro');
+  overlay.classList.add('fade-out');
+  setTimeout(() => {
+    overlay.style.display = 'none';
+    document.getElementById('hud').classList.remove('hidden');
+    isFadedIn = true;
+    document.getElementById('c').requestPointerLock();
+  }, 800);
+});
+
+document.getElementById('closePanel').addEventListener('click', () => {
+  galleryOpen = false;
+  document.getElementById('gallery-panel').classList.add('hidden');
+  setTimeout(() => document.getElementById('c').requestPointerLock(), 300);
+});
+
+document.getElementById('gallery-toggle-btn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  toggleGallery();
+});
+</script>
+</body>
+</html>
